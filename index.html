@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>개설지원 일정·KPI 공유 대시보드 v2</title>
+  <script src="https://alcdn.msauth.net/browser/2.38.3/js/msal-browser.min.js"></script>
+  <style>
+    :root{
+      --bg:#f5f7fb; --card:#fff; --ink:#111827; --muted:#6b7280; --line:#dbe3ef;
+      --nav:#0f172a; --blue:#2563eb; --green:#059669; --amber:#d97706; --red:#dc2626; --purple:#7c3aed;
+      --soft:#f8fafc; --shadow:0 10px 30px rgba(15,23,42,.08); --radius:18px;
+    }
+    *{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Arial,"Malgun Gothic",sans-serif;background:var(--bg);color:var(--ink)}
+    button,input,select,textarea{font:inherit} button{cursor:pointer}.layout{display:grid;grid-template-columns:285px 1fr;min-height:100vh}
+    .side{background:var(--nav);color:#fff;padding:24px;position:sticky;top:0;height:100vh}.brand{font-size:21px;font-weight:850;letter-spacing:-.04em}.brand small{display:block;color:#cbd5e1;font-size:12px;font-weight:500;margin-top:7px;line-height:1.45}
+    .nav{display:grid;gap:8px;margin-top:28px}.nav button{border:0;background:transparent;color:#cbd5e1;text-align:left;border-radius:13px;padding:12px 13px;font-weight:800}.nav button.active,.nav button:hover{background:#1e293b;color:#fff}
+    .sideFoot{position:absolute;left:24px;right:24px;bottom:22px;color:#94a3b8;font-size:12px;line-height:1.45}.syncChip{display:inline-flex;align-items:center;gap:7px;border:1px solid #334155;border-radius:999px;padding:7px 10px;margin-top:14px;color:#cbd5e1;font-size:12px}.dot{width:8px;height:8px;border-radius:99px;background:#f59e0b}.dot.on{background:#22c55e}.dot.off{background:#ef4444}
+    .main{padding:26px;max-width:1680px;width:100%;margin:0 auto}.top{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:16px}.title h1{margin:0;font-size:27px;letter-spacing:-.05em}.title p{margin:8px 0 0;color:var(--muted);font-size:13px}.actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+    .btn{border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px 13px;font-weight:850}.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}.btn.dark{background:#111827;border-color:#111827;color:#fff}.btn.danger{color:var(--red)}.btn.ghost{background:transparent}.btn:disabled{opacity:.45;cursor:not-allowed}
+    .notice{border:1px solid #fed7aa;background:#fff7ed;color:#9a3412;border-radius:15px;padding:12px 14px;font-size:13px;line-height:1.45;margin-bottom:16px}.notice strong{color:#7c2d12}.stats{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-bottom:16px}.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow)}.stat .label{font-size:12px;color:var(--muted);margin-bottom:8px}.stat .num{font-size:26px;font-weight:900;letter-spacing:-.04em}.stat .sub{font-size:12px;color:var(--muted);margin-top:6px}
+    .view{display:none}.view.active{display:block}.grid{display:grid;grid-template-columns:1.12fr .88fr;gap:16px}.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);margin-bottom:16px}.cardHead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.card h2{margin:0;font-size:18px;letter-spacing:-.03em}.small{font-size:12px;color:var(--muted);line-height:1.45}
+    .filters{display:grid;grid-template-columns:2fr repeat(4,1fr);gap:8px;margin-bottom:12px}.input,.select,textarea{width:100%;border:1px solid var(--line);border-radius:11px;padding:10px 11px;background:#fff}.tableWrap{overflow:auto;border:1px solid var(--line);border-radius:14px;max-height:610px}table{width:100%;border-collapse:collapse;font-size:13px}th,td{border-bottom:1px solid #edf1f7;text-align:left;padding:10px 11px;white-space:nowrap}th{position:sticky;top:0;background:#f8fafc;color:#475467;z-index:1}tr:hover td{background:#fbfdff}.rowClick{cursor:pointer}.badge{display:inline-flex;align-items:center;border-radius:999px;padding:4px 9px;font-size:12px;font-weight:850}.b-blue{background:#dbeafe;color:#1d4ed8}.b-green{background:#dcfce7;color:#047857}.b-amber{background:#fef3c7;color:#b45309}.b-red{background:#fee2e2;color:#b91c1c}.b-purple{background:#ede9fe;color:#6d28d9}.b-gray{background:#f1f5f9;color:#475569}.b-dark{background:#111827;color:#fff}
+    .kpiCards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.kpiCard{border:1px solid var(--line);border-radius:16px;padding:14px;background:#fff}.kpiCard:hover{border-color:#94a3b8}.storeTop{display:flex;justify-content:space-between;gap:10px}.storeName{font-weight:900}.storeMeta{font-size:12px;color:var(--muted);margin-top:4px}.scoreRing{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#111827 calc(var(--score)*1%), #e5e7eb 0);font-weight:900}.scoreRing span{background:#fff;border-radius:50%;width:44px;height:44px;display:grid;place-items:center;font-size:12px}.kv{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.kv div{background:#f8fafc;border:1px solid #edf1f7;border-radius:12px;padding:9px}.kv b{display:block;font-size:12px;color:#475467;margin-bottom:4px}.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:15px;overflow:hidden}.dow,.day{background:#fff}.dow{text-align:center;font-size:12px;color:#475467;font-weight:900;padding:9px}.day{min-height:128px;padding:8px}.day.out{background:#f1f5f9;color:#94a3b8}.dayNum{font-weight:900;font-size:13px;margin-bottom:6px}.event{border-radius:10px;border:1px solid transparent;padding:6px;margin:4px 0;font-size:12px;line-height:1.25;cursor:pointer}.ev-install{background:#eff6ff;border-color:#bfdbfe}.ev-edu{background:#fffbeb;border-color:#fde68a}.ev-sim{background:#f5f3ff;border-color:#ddd6fe}.ev-open{background:#f0fdf4;border-color:#bbf7d0}
+    .checkGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.checkItem{border:1px solid var(--line);border-radius:15px;background:#fff;padding:13px}.checkItem .t{font-size:12px;color:var(--muted)}.checkItem .v{font-size:24px;font-weight:900;margin-top:8px}.settingsGrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:#0f172a;color:#e2e8f0;border-radius:14px;padding:13px;font-size:12px;line-height:1.5;overflow:auto}.modalBg{display:none;position:fixed;inset:0;background:rgba(15,23,42,.48);z-index:20;align-items:center;justify-content:center;padding:18px}.modal{width:min(960px,96vw);max-height:92vh;overflow:auto;background:#fff;border-radius:22px;padding:20px;box-shadow:0 30px 80px rgba(0,0,0,.26)}.modalHead,.modalFoot{display:flex;align-items:center;justify-content:space-between;gap:12px}.modal h3{margin:0;font-size:20px}.form{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:15px}.form label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}.full{grid-column:1/-1}.two{grid-column:span 2}.sectionTitle{grid-column:1/-1;background:#f8fafc;border:1px solid #edf1f7;border-radius:12px;padding:10px;font-weight:900;font-size:13px}.hide{display:none!important}.toast{position:fixed;right:22px;bottom:22px;background:#111827;color:#fff;border-radius:14px;padding:12px 14px;display:none;z-index:30;font-size:13px;max-width:520px;box-shadow:0 20px 50px rgba(0,0,0,.22)}
+    @media(max-width:1200px){.layout{grid-template-columns:1fr}.side{height:auto;position:relative}.sideFoot{position:static;margin-top:22px}.stats{grid-template-columns:repeat(2,1fr)}.grid,.settingsGrid{grid-template-columns:1fr}.filters{grid-template-columns:1fr 1fr}.kpiCards{grid-template-columns:1fr}.calendar{grid-template-columns:1fr}.dow{display:none}.form{grid-template-columns:1fr}.two{grid-column:auto}}
+  </style>
+</head>
+<body>
+<div class="layout">
+  <aside class="side">
+    <div class="brand">개설지원 공유센터<small>일정 · 신규 KPI · 양도양수 KPI · 식품안심업소 현황</small></div>
+    <div class="syncChip"><span id="cloudDot" class="dot off"></span><span id="cloudText">로컬 검토 모드</span></div>
+    <div class="nav">
+      <button class="active" data-view="dashboard">대시보드</button>
+      <button data-view="schedule">일정관리</button>
+      <button data-view="kpi">매장 KPI</button>
+      <button data-view="calendar">캘린더</button>
+      <button data-view="gaps">검증/갭 리스트</button>
+      <button data-view="settings">연결 설정</button>
+    </div>
+    <div class="sideFoot">중앙관리 엑셀: tblSchedule, tblKPI, tblStores 기준. Power Automate 없이 Microsoft Graph로 직접 저장하는 구조.</div>
+  </aside>
+  <main class="main">
+    <div class="top">
+      <div class="title"><h1>개설지원 일정·매장 KPI 공유 대시보드</h1><p id="todayText"></p></div>
+      <div class="actions">
+        <button class="btn" id="loginBtn">OneDrive 연결</button>
+        <button class="btn" id="syncBtn">중앙 데이터 새로고침</button>
+        <button class="btn primary" id="addScheduleBtn">일정 추가</button>
+        <button class="btn primary" id="addKpiBtn">KPI 추가</button>
+      </div>
+    </div>
+    <div class="notice"><strong>운영 기준:</strong> 각자 파일을 다운로드해서 쓰면 공동 반영되지 않음. 같은 OneDrive/SharePoint 중앙 엑셀을 지정하고, 이 웹페이지에서 로그인 후 추가/수정해야 전체 사용자가 같은 데이터를 조회 가능.</div>
+
+    <section class="stats">
+      <div class="stat"><div class="label">전체 일정</div><div class="num" id="stSchedule">0</div><div class="sub">Schedule 원장 기준</div></div>
+      <div class="stat"><div class="label">이번 달 일정</div><div class="num" id="stThisMonth">0</div><div class="sub" id="monthLabel"></div></div>
+      <div class="stat"><div class="label">KPI 매장</div><div class="num" id="stKpi">0</div><div class="sub">KPI 원장 기준</div></div>
+      <div class="stat"><div class="label">신규 KPI 평균</div><div class="num" id="stNewAvg">0</div><div class="sub">와플/배달/식품안심</div></div>
+      <div class="stat"><div class="label">양도양수 KPI 평균</div><div class="num" id="stTransferAvg">0</div><div class="sub">환경개선/식품안심</div></div>
+      <div class="stat"><div class="label">확인 필요</div><div class="num" id="stNeedCheck">0</div><div class="sub">누락/조건 불일치</div></div>
+    </section>
+
+    <section id="dashboard" class="view active">
+      <div class="grid">
+        <div class="card"><div class="cardHead"><h2>다가오는 일정</h2><button class="btn" data-go="schedule">전체 보기</button></div><div class="tableWrap"><table id="upcomingTable"></table></div></div>
+        <div class="card"><div class="cardHead"><h2>KPI 확인 필요 TOP</h2><button class="btn" data-go="kpi">전체 보기</button></div><div class="kpiCards" id="topKpiCards"></div></div>
+      </div>
+    </section>
+
+    <section id="schedule" class="view">
+      <div class="card">
+        <div class="cardHead"><h2>일정관리</h2><span class="small">행 클릭 시 수정 · 중앙 연결 시 저장 즉시 엑셀 반영</span></div>
+        <div class="filters"><input id="schQ" class="input" placeholder="호점/POS/매장명/담당자 검색"><select id="schType" class="select"><option value="">전체 일정</option><option>설치</option><option>교육</option><option>시뮬레이션</option><option>오픈지원 1일차</option><option>오픈지원 2일차</option><option>오픈지원 3일차</option></select><select id="schCenter" class="select"><option value="">전체 센터</option></select><select id="schContract" class="select"><option value="">전체 구분</option><option>신규</option><option>양도양수</option><option>명의변경</option></select><select id="schStatus" class="select"><option value="">전체 상태</option><option>예정</option><option>완료</option><option>보류</option><option>취소</option><option>확인필요</option></select></div>
+        <div class="tableWrap"><table id="scheduleTable"></table></div>
+      </div>
+    </section>
+
+    <section id="kpi" class="view">
+      <div class="card">
+        <div class="cardHead"><h2>매장 KPI</h2><span class="small">신규/양도양수 항목 구분 적용</span></div>
+        <div class="filters"><input id="kpiQ" class="input" placeholder="호점/POS/매장명 검색"><select id="kpiCenter" class="select"><option value="">전체 센터</option></select><select id="kpiContract" class="select"><option value="">전체 구분</option><option>신규</option><option>양도양수</option></select><select id="kpiCheck" class="select"><option value="">전체 검증상태</option><option>정상</option><option>확인필요</option><option>제외</option></select><select id="kpiMonth" class="select"><option value="">전체 월</option></select></div>
+        <div class="kpiCards" id="kpiCards"></div>
+      </div>
+    </section>
+
+    <section id="calendar" class="view">
+      <div class="card">
+        <div class="cardHead"><h2 id="calTitle">캘린더</h2><div class="actions"><button class="btn" id="prevMonth">이전</button><button class="btn" id="thisMonth">이번 달</button><button class="btn" id="nextMonth">다음</button></div></div>
+        <div class="calendar" id="calendarGrid"></div>
+      </div>
+    </section>
+
+    <section id="gaps" class="view">
+      <div class="card"><div class="cardHead"><h2>검증/갭 리스트</h2><button class="btn dark" id="runCheckBtn">검증 실행</button></div><div class="checkGrid" id="gapSummary"></div></div>
+      <div class="card"><div class="tableWrap"><table id="gapTable"></table></div></div>
+    </section>
+
+    <section id="settings" class="view">
+      <div class="settingsGrid">
+        <div class="card">
+          <div class="cardHead"><h2>OneDrive/SharePoint 엑셀 연결 설정</h2></div>
+          <div class="form">
+            <div class="full"><label>중앙관리 엑셀 경로</label><input id="cfgPath" class="input" value="/개설지원_일정_KPI_중앙관리데이터.xlsx"></div>
+            <div><label>Azure App Client ID</label><input id="cfgClientId" class="input" placeholder="예: 00000000-0000-0000-0000-000000000000"></div>
+            <div><label>Tenant ID</label><input id="cfgTenantId" class="input" value="common"></div>
+            <div><label>자동 새로고침 초</label><input id="cfgRefresh" class="input" type="number" min="30" value="60"></div>
+            <div class="full"><button class="btn primary" id="saveCfgBtn">설정 저장</button> <button class="btn" id="testCfgBtn">연결 테스트</button></div>
+          </div>
+          <p class="small">파일이 폴더 안에 있으면 예: /공유/개설지원_일정_KPI_중앙관리데이터.xlsx 형태로 입력. SharePoint 사이트 문서함은 사이트/드라이브 경로 방식으로 별도 조정 필요.</p>
+        </div>
+        <div class="card">
+          <div class="cardHead"><h2>운영 전 확인</h2></div>
+          <div class="code">1. 중앙관리 엑셀을 OneDrive 또는 SharePoint에 업로드
+2. 이 HTML도 같은 위치에 업로드 후 공유 링크로 배포
+3. Azure App Registration 생성
+4. SPA Redirect URI에 이 HTML을 여는 URL 등록
+5. Graph 권한: User.Read, Files.ReadWrite 위임 권한
+6. Client ID를 왼쪽 설정에 저장
+7. OneDrive 연결 → 중앙 데이터 새로고침 → 일정/KPI 추가 테스트</div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="modalBg" id="scheduleModal">
+  <div class="modal">
+    <div class="modalHead"><h3 id="scheduleModalTitle">일정 추가</h3><button class="btn" data-close="scheduleModal">닫기</button></div>
+    <div class="form">
+      <div><label>일정일</label><input id="mSchDate" type="date" class="input"></div><div><label>일정구분</label><select id="mSchType" class="select"><option>설치</option><option>교육</option><option>시뮬레이션</option><option>오픈지원 1일차</option><option>오픈지원 2일차</option><option>오픈지원 3일차</option></select></div><div><label>상태</label><select id="mSchStatus" class="select"><option>예정</option><option>완료</option><option>보류</option><option>취소</option><option>확인필요</option></select></div>
+      <div><label>호점수</label><input id="mSchStoreKey" class="input" placeholder="0000"></div><div><label>POS코드</label><input id="mSchPos" class="input" placeholder="0000"></div><div><label>매장명</label><input id="mSchStoreName" class="input"></div>
+      <div><label>센터</label><select id="mSchCenter" class="select"><option>서울</option><option>경상</option><option>충청</option><option>전라</option></select></div><div><label>구분</label><select id="mSchContract" class="select"><option>신규</option><option>양도양수</option><option>명의변경</option></select></div><div><label>담당자</label><input id="mSchOwner" class="input"></div>
+      <div class="full"><label>비고</label><textarea id="mSchNote" rows="3"></textarea></div>
+    </div>
+    <div class="modalFoot" style="margin-top:15px"><button class="btn danger" id="deleteSchBtn">삭제</button><button class="btn primary" id="saveSchBtn">저장</button></div>
+  </div>
+</div>
+
+<div class="modalBg" id="kpiModal">
+  <div class="modal">
+    <div class="modalHead"><h3 id="kpiModalTitle">KPI 추가</h3><button class="btn" data-close="kpiModal">닫기</button></div>
+    <div class="form">
+      <div><label>기준월</label><input id="mKpiMonth" type="month" class="input"></div><div><label>구분</label><select id="mKpiContract" class="select"><option>신규</option><option>양도양수</option></select></div><div><label>센터</label><select id="mKpiCenter" class="select"><option>서울</option><option>경상</option><option>충청</option><option>전라</option></select></div>
+      <div><label>호점수</label><input id="mKpiStoreKey" class="input" placeholder="0000"></div><div><label>POS코드</label><input id="mKpiPos" class="input" placeholder="0000"></div><div><label>매장명</label><input id="mKpiStoreName" class="input"></div>
+      <div class="sectionTitle newOnly">신규 KPI - 와플키트</div>
+      <div class="newOnly"><label>와플키트 발주 여부</label><select id="mWaffleOrder" class="select"><option></option><option>완료</option><option>미완료</option><option>제외</option><option>확인필요</option></select></div><div class="newOnly"><label>와플 매출 여부</label><select id="mWaffleSales" class="select"><option></option><option>발생</option><option>미발생</option><option>제외</option><option>확인필요</option></select></div><div class="newOnly"></div>
+      <div class="sectionTitle newOnly">신규 KPI - 배달</div>
+      <div class="newOnly"><label>배달 신청 여부</label><select id="mDeliveryApply" class="select"><option></option><option>완료</option><option>미완료</option><option>제외</option><option>확인필요</option></select></div><div class="newOnly"><label>배달 매출 여부</label><select id="mDeliverySales" class="select"><option></option><option>발생</option><option>미발생</option><option>제외</option><option>확인필요</option></select></div><div class="newOnly"></div>
+      <div class="sectionTitle transferOnly">양도양수 KPI - 환경개선</div>
+      <div class="transferOnly"><label>환경개선 진행 여부</label><select id="mEnvProgress" class="select"><option></option><option>진행</option><option>미진행</option><option>제외</option><option>확인필요</option></select></div><div class="transferOnly"><label>진행 시 방식</label><select id="mEnvMethod" class="select"><option></option><option>자체공사</option><option>본사 진행</option></select></div><div class="transferOnly"><label>미진행 사유</label><select id="mEnvNoReason" class="select"><option></option><option>미희망</option><option>진행 사항 없음</option></select></div>
+      <div class="sectionTitle">공통 KPI - 식품안심업소</div>
+      <div><label>식품안심업소 신청 여부</label><select id="mFoodApply" class="select"><option></option><option>신청</option><option>미신청</option><option>제외</option><option>확인필요</option></select></div><div><label>식품안심업소 통과 여부</label><select id="mFoodPass" class="select"><option></option><option>통과</option><option>미통과</option><option>제외</option><option>확인필요</option></select></div><div><label>제외사유</label><select id="mKpiExclude" class="select"><option></option><option>취소</option><option>보류</option><option>휴점</option><option>폐점</option><option>이전</option><option>리스타트</option><option>기준일 미도래</option><option>기타</option></select></div>
+      <div><label>KPI점수</label><input id="mKpiScore" class="input" readonly></div><div><label>검증상태</label><input id="mKpiCheck" class="input" readonly></div><div><label>담당자</label><input id="mKpiOwner" class="input"></div>
+      <div class="full"><label>비고</label><textarea id="mKpiNote" rows="3"></textarea></div>
+    </div>
+    <div class="modalFoot" style="margin-top:15px"><button class="btn danger" id="deleteKpiBtn">삭제</button><button class="btn primary" id="saveKpiBtn">저장</button></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const $=id=>document.getElementById(id); const esc=v=>String(v??'').replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+const today=new Date(); const fmt=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; const nowIso=()=>new Date().toISOString().slice(0,16).replace('T',' ');
+const SCHEDULE_HEADERS=["일정ID","일정일","일정구분","호점수","POS코드","매장명","센터","구분","담당자","상태","비고","등록자","등록일시","수정자","수정일시"];
+const KPI_HEADERS=["KPI_ID","기준월","호점수","POS코드","매장명","센터","구분","와플키트_발주여부","와플_매출여부","배달_신청여부","배달_매출여부","환경개선_진행여부","환경개선_방식","환경개선_미진행사유","식품안심업소_신청여부","식품안심업소_통과여부","KPI점수","검증상태","제외사유","비고","등록자","등록일시","수정자","수정일시"];
+const STORE_HEADERS=["매장ID","호점수","POS코드","매장명","센터","구분","설치일","양도양수일","담당자","상태","비고","등록자","등록일시","수정자","수정일시"];
+const sampleSchedules=[
+  {"일정ID":"SAMPLE-SCH-001","일정일":fmt(today),"일정구분":"설치","호점수":"0000","POS코드":"0000","매장명":"샘플신규점","센터":"서울","구분":"신규","담당자":"전은지","상태":"예정","비고":"중앙 연결 전 화면 검토용 샘플","등록자":"sample","등록일시":nowIso(),"수정자":"","수정일시":""}
+];
+const sampleKpis=[
+  {"KPI_ID":"SAMPLE-KPI-001","기준월":fmt(today).slice(0,7),"호점수":"0000","POS코드":"0000","매장명":"샘플신규점","센터":"서울","구분":"신규","와플키트_발주여부":"완료","와플_매출여부":"발생","배달_신청여부":"완료","배달_매출여부":"미발생","환경개선_진행여부":"","환경개선_방식":"","환경개선_미진행사유":"","식품안심업소_신청여부":"신청","식품안심업소_통과여부":"확인필요","KPI점수":67,"검증상태":"확인필요","제외사유":"","비고":"샘플 데이터","등록자":"sample","등록일시":nowIso(),"수정자":"","수정일시":""}
+];
+let schedules=JSON.parse(localStorage.getItem('cc_v2_schedules')||'null')||sampleSchedules;
+let kpis=JSON.parse(localStorage.getItem('cc_v2_kpis')||'null')||sampleKpis;
+let cloud=false, msalApp=null, account=null, editSchId=null, editKpiId=null, calDate=new Date(today.getFullYear(),today.getMonth(),1), refreshTimer=null;
+let cfg=JSON.parse(localStorage.getItem('cc_v2_cfg')||'{}'); cfg={workbookPath:'/개설지원_일정_KPI_중앙관리데이터.xlsx',clientId:'',tenantId:'common',refreshSec:60,...cfg};
+function saveLocal(){localStorage.setItem('cc_v2_schedules',JSON.stringify(schedules));localStorage.setItem('cc_v2_kpis',JSON.stringify(kpis));}
+function toast(msg){$('toast').textContent=msg;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',3300)}
+function setCloud(on,msg){cloud=on;$('cloudDot').className='dot '+(on?'on':'off');$('cloudText').textContent=msg|| (on?'중앙 엑셀 연결됨':'로컬 검토 모드')}
+function badge(v){const s=String(v||''); let c='b-gray'; if(['완료','정상','발생','신청','통과','진행'].includes(s)) c='b-green'; else if(['예정','신규','설치'].includes(s)) c='b-blue'; else if(['보류','미완료','미발생','미신청','미진행','확인필요'].includes(s)) c='b-amber'; else if(['취소','미통과'].includes(s)) c='b-red'; else if(['양도양수','시뮬레이션'].includes(s)) c='b-purple'; return `<span class="badge ${c}">${esc(s||'-')}</span>`}
+function scoreKpi(r){let checks=[]; const good=(v, ok)=>v==='제외'?null:(v===ok?1:0); if(r['구분']==='신규'){checks.push(good(r['와플키트_발주여부'],'완료'),good(r['와플_매출여부'],'발생'),good(r['배달_신청여부'],'완료'),good(r['배달_매출여부'],'발생'));} if(r['구분']==='양도양수'){let env=null; if(r['환경개선_진행여부']==='진행') env=r['환경개선_방식']?1:0; else if(r['환경개선_진행여부']==='미진행') env=r['환경개선_미진행사유']?1:0; else if(r['환경개선_진행여부']==='제외') env=null; else env=0; checks.push(env);} checks.push(good(r['식품안심업소_신청여부'],'신청'),good(r['식품안심업소_통과여부'],'통과')); checks=checks.filter(v=>v!==null); return checks.length?Math.round(checks.reduce((a,b)=>a+b,0)/checks.length*100):0;}
+function checkKpi(r){if(r['제외사유']) return '제외'; const issues=[]; if(!r['호점수']&&!r['POS코드']) issues.push('키 공란'); if(!r['매장명']) issues.push('매장명 공란'); if(r['구분']==='신규'){['와플키트_발주여부','와플_매출여부','배달_신청여부','배달_매출여부'].forEach(k=>{if(!r[k]||r[k]==='확인필요')issues.push(k)});} if(r['구분']==='양도양수'){if(!r['환경개선_진행여부']||r['환경개선_진행여부']==='확인필요')issues.push('환경개선 진행 여부'); if(r['환경개선_진행여부']==='진행'&&!r['환경개선_방식'])issues.push('환경개선 방식'); if(r['환경개선_진행여부']==='미진행'&&!r['환경개선_미진행사유'])issues.push('환경개선 미진행 사유');}
+ ['식품안심업소_신청여부','식품안심업소_통과여부'].forEach(k=>{if(!r[k]||r[k]==='확인필요')issues.push(k)}); return issues.length?'확인필요':'정상';}
+function filteredSchedules(){const q=$('schQ')?.value?.toLowerCase()||'',t=$('schType')?.value||'',c=$('schCenter')?.value||'',g=$('schContract')?.value||'',st=$('schStatus')?.value||'';return schedules.filter(r=>(!q||JSON.stringify(r).toLowerCase().includes(q))&&(!t||r['일정구분']===t)&&(!c||r['센터']===c)&&(!g||r['구분']===g)&&(!st||r['상태']===st));}
+function filteredKpis(){const q=$('kpiQ')?.value?.toLowerCase()||'',c=$('kpiCenter')?.value||'',g=$('kpiContract')?.value||'',ch=$('kpiCheck')?.value||'',m=$('kpiMonth')?.value||'';return kpis.filter(r=>(!q||JSON.stringify(r).toLowerCase().includes(q))&&(!c||r['센터']===c)&&(!g||r['구분']===g)&&(!ch||r['검증상태']===ch)&&(!m||r['기준월']===m));}
+function unique(a){return [...new Set(a.filter(Boolean))].sort()} function opts(el,vals,first){const old=el.value;el.innerHTML=`<option value="">${first}</option>`+vals.map(v=>`<option>${esc(v)}</option>`).join('');el.value=old;}
+function renderStats(){const m=fmt(today).slice(0,7); const monthCnt=schedules.filter(r=>(r['일정일']||'').slice(0,7)===m).length; const need=kpis.filter(r=>r['검증상태']==='확인필요').length+schedules.filter(r=>r['상태']==='확인필요').length; const avg=a=>a.length?Math.round(a.reduce((s,r)=>s+(+r['KPI점수']||0),0)/a.length):0; $('stSchedule').textContent=schedules.length;$('stThisMonth').textContent=monthCnt;$('monthLabel').textContent=m;$('stKpi').textContent=kpis.length;$('stNewAvg').textContent=avg(kpis.filter(r=>r['구분']==='신규'));$('stTransferAvg').textContent=avg(kpis.filter(r=>r['구분']==='양도양수'));$('stNeedCheck').textContent=need;}
+function renderUpcoming(){const rows=schedules.filter(r=>r['일정일']>=fmt(today)).sort((a,b)=>a['일정일'].localeCompare(b['일정일'])).slice(0,12); $('upcomingTable').innerHTML='<thead><tr><th>일정일</th><th>구분</th><th>매장</th><th>센터</th><th>담당자</th><th>상태</th></tr></thead><tbody>'+rows.map(r=>`<tr class="rowClick" data-sch="${esc(r['일정ID'])}"><td>${r['일정일']}</td><td>${badge(r['일정구분'])}</td><td>${esc(r['호점수']||r['POS코드'])} ${esc(r['매장명'])}</td><td>${esc(r['센터'])}</td><td>${esc(r['담당자'])}</td><td>${badge(r['상태'])}</td></tr>`).join('')+'</tbody>';}
+function renderSchedule(){opts($('schCenter'),unique(schedules.map(r=>r['센터'])),'전체 센터'); const rows=filteredSchedules().sort((a,b)=>(a['일정일']||'').localeCompare(b['일정일']||'')); $('scheduleTable').innerHTML='<thead><tr><th>일정일</th><th>일정구분</th><th>호점</th><th>POS</th><th>매장명</th><th>센터</th><th>구분</th><th>담당자</th><th>상태</th><th>비고</th></tr></thead><tbody>'+rows.map(r=>`<tr class="rowClick" data-sch="${esc(r['일정ID'])}"><td>${esc(r['일정일'])}</td><td>${badge(r['일정구분'])}</td><td>${esc(r['호점수'])}</td><td>${esc(r['POS코드'])}</td><td>${esc(r['매장명'])}</td><td>${esc(r['센터'])}</td><td>${badge(r['구분'])}</td><td>${esc(r['담당자'])}</td><td>${badge(r['상태'])}</td><td>${esc(r['비고'])}</td></tr>`).join('')+'</tbody>';}
+function kpiCard(r){const score=+r['KPI점수']||0; const isNew=r['구분']==='신규'; return `<div class="kpiCard rowClick" data-kpi="${esc(r['KPI_ID'])}"><div class="storeTop"><div><div class="storeName">${esc(r['호점수']||r['POS코드'])} ${esc(r['매장명'])}</div><div class="storeMeta">${esc(r['기준월'])} · ${esc(r['센터'])} · ${esc(r['구분'])}</div></div><div class="scoreRing" style="--score:${score}"><span>${score}</span></div></div><div class="kv">${isNew?`<div><b>와플키트 발주</b>${badge(r['와플키트_발주여부'])}</div><div><b>와플 매출</b>${badge(r['와플_매출여부'])}</div><div><b>배달 신청</b>${badge(r['배달_신청여부'])}</div><div><b>배달 매출</b>${badge(r['배달_매출여부'])}</div>`:`<div><b>환경개선 진행</b>${badge(r['환경개선_진행여부'])}</div><div><b>공사 방식</b>${badge(r['환경개선_방식'])}</div><div><b>미진행 사유</b>${badge(r['환경개선_미진행사유'])}</div><div><b>검증</b>${badge(r['검증상태'])}</div>`}<div><b>식품안심 신청</b>${badge(r['식품안심업소_신청여부'])}</div><div><b>식품안심 통과</b>${badge(r['식품안심업소_통과여부'])}</div></div><p class="small">${esc(r['비고']||'비고 없음')}</p></div>`}
+function renderKpi(){opts($('kpiCenter'),unique(kpis.map(r=>r['센터'])),'전체 센터'); opts($('kpiMonth'),unique(kpis.map(r=>r['기준월'])),'전체 월'); const rows=filteredKpis().sort((a,b)=>(b['검증상태']==='확인필요')-(a['검증상태']==='확인필요') || (b['KPI점수']||0)-(a['KPI점수']||0)); $('kpiCards').innerHTML=rows.map(kpiCard).join('')||'<div class="small">조회 결과 없음</div>'; $('topKpiCards').innerHTML=kpis.slice().sort((a,b)=>(b['검증상태']==='확인필요')-(a['검증상태']==='확인필요') || (a['KPI점수']||0)-(b['KPI점수']||0)).slice(0,4).map(kpiCard).join('')||'<div class="small">KPI 데이터 없음</div>';}
+function renderCalendar(){const y=calDate.getFullYear(),m=calDate.getMonth(); $('calTitle').textContent=`${y}년 ${String(m+1).padStart(2,'0')}월 캘린더`; const first=new Date(y,m,1), start=new Date(y,m,1-first.getDay()), last=new Date(y,m+1,0), end=new Date(y,m+1,6-last.getDay()); let html=['일','월','화','수','목','금','토'].map(d=>`<div class="dow">${d}</div>`).join(''); for(let d=new Date(start);d<=end;d.setDate(d.getDate()+1)){const ds=fmt(d), out=d.getMonth()!==m; const ev=schedules.filter(r=>r['일정일']===ds); html+=`<div class="day ${out?'out':''}"><div class="dayNum">${d.getDate()}</div>${ev.map(r=>`<div class="event ${r['일정구분'].includes('설치')?'ev-install':r['일정구분'].includes('교육')?'ev-edu':r['일정구분'].includes('시뮬')?'ev-sim':'ev-open'}" data-sch="${esc(r['일정ID'])}">${esc(r['호점수']||r['POS코드'])} ${esc(r['매장명'])}<br>${esc(r['일정구분'])}</div>`).join('')}</div>`;} $('calendarGrid').innerHTML=html;}
+function buildGaps(){const gaps=[]; const seen={}; schedules.forEach(r=>{const key=[r['일정일'],r['일정구분'],r['호점수']||r['POS코드']].join('|'); if(!r['일정일']||!/\d{4}-\d{2}-\d{2}/.test(r['일정일']))gaps.push({키:r['호점수']||r['POS코드'],매장명:r['매장명'],센터:r['센터'],월:(r['일정일']||'').slice(0,7),구분:'일정',원천값:'일정일',집계포함여부:'확인필요',제외사유:'원인 미확정',비고:'날짜 공란 또는 포맷 오류'}); if(!r['호점수']&&!r['POS코드'])gaps.push({키:'',매장명:r['매장명'],센터:r['센터'],월:(r['일정일']||'').slice(0,7),구분:'일정',원천값:'키',집계포함여부:'확인필요',제외사유:'원인 미확정',비고:'호점수/POS코드 공란'}); if(seen[key])gaps.push({키:r['호점수']||r['POS코드'],매장명:r['매장명'],센터:r['센터'],월:(r['일정일']||'').slice(0,7),구분:'일정',원천값:key,집계포함여부:'확인필요',제외사유:'원인 미확정',비고:'동일 일자/일정구분/키 중복 후보'}); seen[key]=1; }); kpis.forEach(r=>{ if(!r['호점수']&&!r['POS코드'])gaps.push({키:'',매장명:r['매장명'],센터:r['센터'],월:r['기준월'],구분:r['구분'],원천값:'KPI 키',집계포함여부:'확인필요',제외사유:'원인 미확정',비고:'호점수/POS코드 공란'}); if(r['검증상태']==='확인필요')gaps.push({키:r['호점수']||r['POS코드'],매장명:r['매장명'],센터:r['센터'],월:r['기준월'],구분:r['구분'],원천값:'KPI',집계포함여부:'확인필요',제외사유:'원인 미확정',비고:'KPI 필수 항목 미충족'}); }); return gaps;}
+function renderGaps(){const gaps=buildGaps(); $('gapSummary').innerHTML=`<div class="checkItem"><div class="t">전체 갭</div><div class="v">${gaps.length}</div></div><div class="checkItem"><div class="t">키 공란</div><div class="v">${gaps.filter(g=>g.비고.includes('키')).length}</div></div><div class="checkItem"><div class="t">중복 후보</div><div class="v">${gaps.filter(g=>g.비고.includes('중복')).length}</div></div><div class="checkItem"><div class="t">KPI 확인필요</div><div class="v">${gaps.filter(g=>g.원천값==='KPI').length}</div></div>`; $('gapTable').innerHTML='<thead><tr><th>키</th><th>매장명</th><th>센터</th><th>월</th><th>구분</th><th>원천값</th><th>집계포함여부</th><th>제외사유</th><th>비고</th></tr></thead><tbody>'+gaps.map(g=>`<tr><td>${esc(g.키)}</td><td>${esc(g.매장명)}</td><td>${esc(g.센터)}</td><td>${esc(g.월)}</td><td>${esc(g.구분)}</td><td>${esc(g.원천값)}</td><td>${esc(g.집계포함여부)}</td><td>${esc(g.제외사유)}</td><td>${esc(g.비고)}</td></tr>`).join('')+'</tbody>';}
+function renderAll(){saveLocal(); $('todayText').textContent=`기준일 ${fmt(today)} · ${cloud?'중앙 엑셀 연결 모드':'로컬 검토 모드'}`; renderStats(); renderUpcoming(); renderSchedule(); renderKpi(); renderCalendar(); renderGaps();}
+function rowToObj(headers,row,rowNum){const o={_rowNumber:rowNum}; headers.forEach((h,i)=>o[h]=row[i]??''); return o;} function objToRow(headers,o){return headers.map(h=>o[h]??'')}
+function encodePath(path){return path.split('/').map((p,i)=>i===0?'':encodeURIComponent(p)).join('/')} function tableBase(){return `/me/drive/root:${encodePath(cfg.workbookPath)}:/workbook`;}
+async function ensureMsal(){if(!cfg.clientId){toast('Client ID를 먼저 입력 필요');return null;} if(!window.msal){toast('MSAL 라이브러리 로드 실패. 인터넷 연결 또는 사내 차단 확인 필요');return null;} if(!msalApp){msalApp=new msal.PublicClientApplication({auth:{clientId:cfg.clientId,authority:`https://login.microsoftonline.com/${cfg.tenantId||'common'}`,redirectUri:location.href.split('#')[0]},cache:{cacheLocation:'sessionStorage'}});} return msalApp;}
+async function token(){const app=await ensureMsal(); if(!app) throw new Error('MSAL 미설정'); const scopes=['User.Read','Files.ReadWrite']; const accts=app.getAllAccounts(); account=account||accts[0]; if(!account){const res=await app.loginPopup({scopes}); account=res.account;} try{return (await app.acquireTokenSilent({account,scopes})).accessToken}catch(e){return (await app.acquireTokenPopup({account,scopes})).accessToken}}
+async function graph(path,opts={}){const t=await token(); const res=await fetch('https://graph.microsoft.com/v1.0'+path,{...opts,headers:{'Authorization':'Bearer '+t,'Content-Type':'application/json',...(opts.headers||{})}}); if(!res.ok){const txt=await res.text(); throw new Error(res.status+' '+txt.slice(0,500));} return res.status===204?{}:res.json();}
+async function tryGraph(paths,opts){let last; for(const p of paths){try{return await graph(p,opts)}catch(e){last=e}} throw last;}
+async function loadTable(table,headers){const range=await tryGraph([`${tableBase()}/tables/${table}/range()`,`${tableBase()}/tables('${table}')/range()`]); const values=range.values||[]; return values.slice(1).map((r,i)=>rowToObj(headers,r,i+2)).filter(o=>Object.values(o).some(v=>v!==''&&v!==null&&v!==undefined));}
+async function addTableRow(table,row){return tryGraph([`${tableBase()}/tables/${table}/rows/add`,`${tableBase()}/tables('${table}')/rows/add`],{method:'POST',body:JSON.stringify({values:[row]})});}
+async function updateRow(sheet,address,row){return tryGraph([`${tableBase()}/worksheets/${sheet}/range(address='${address}')`,`${tableBase()}/worksheets('${sheet}')/range(address='${address}')`],{method:'PATCH',body:JSON.stringify({values:[row]})});}
+async function syncFromCloud(){if(!cfg.clientId){toast('연결 설정에서 Client ID 필요');return;} try{setCloud(true,'중앙 엑셀 동기화 중'); const [s,k]=await Promise.all([loadTable('tblSchedule',SCHEDULE_HEADERS),loadTable('tblKPI',KPI_HEADERS)]); schedules=s.filter(r=>r['일정ID']); kpis=k.filter(r=>r['KPI_ID']); setCloud(true,'중앙 엑셀 연결됨'); renderAll(); toast('중앙 데이터 새로고침 완료'); startAutoRefresh();}catch(e){setCloud(false,'중앙 연결 오류'); console.error(e); toast('중앙 연결 실패: '+e.message)}}
+async function saveSchedule(row){row['수정일시']=nowIso(); if(!row['일정ID']) row['일정ID']='SCH-'+crypto.randomUUID(); if(cloud){const arr=objToRow(SCHEDULE_HEADERS,row); if(row._rowNumber) await updateRow('Schedule',`A${row._rowNumber}:O${row._rowNumber}`,arr); else await addTableRow('tblSchedule',arr); await syncFromCloud();} else {const idx=schedules.findIndex(x=>x['일정ID']===row['일정ID']); if(idx>=0)schedules[idx]=row; else schedules.push(row); renderAll();}}
+async function saveKpi(row){row['KPI점수']=scoreKpi(row); row['검증상태']=checkKpi(row); row['수정일시']=nowIso(); if(!row['KPI_ID']) row['KPI_ID']='KPI-'+crypto.randomUUID(); if(cloud){const arr=objToRow(KPI_HEADERS,row); if(row._rowNumber) await updateRow('KPI',`A${row._rowNumber}:X${row._rowNumber}`,arr); else await addTableRow('tblKPI',arr); await syncFromCloud();} else {const idx=kpis.findIndex(x=>x['KPI_ID']===row['KPI_ID']); if(idx>=0)kpis[idx]=row; else kpis.push(row); renderAll();}}
+function openSchedule(id){editSchId=id; const r=schedules.find(x=>x['일정ID']===id)||{'일정ID':'','일정일':fmt(today),'일정구분':'설치','상태':'예정','센터':'서울','구분':'신규'}; $('scheduleModalTitle').textContent=id?'일정 수정':'일정 추가'; $('deleteSchBtn').style.display=id&&!cloud?'inline-block':'none'; $('mSchDate').value=r['일정일']||fmt(today); $('mSchType').value=r['일정구분']||'설치'; $('mSchStatus').value=r['상태']||'예정'; $('mSchStoreKey').value=r['호점수']||''; $('mSchPos').value=r['POS코드']||''; $('mSchStoreName').value=r['매장명']||''; $('mSchCenter').value=r['센터']||'서울'; $('mSchContract').value=r['구분']||'신규'; $('mSchOwner').value=r['담당자']||''; $('mSchNote').value=r['비고']||''; $('scheduleModal').style.display='flex';}
+function openKpi(id){editKpiId=id; const r=kpis.find(x=>x['KPI_ID']===id)||{'KPI_ID':'','기준월':fmt(today).slice(0,7),'센터':'서울','구분':'신규'}; $('kpiModalTitle').textContent=id?'KPI 수정':'KPI 추가'; $('deleteKpiBtn').style.display=id&&!cloud?'inline-block':'none'; $('mKpiMonth').value=r['기준월']||fmt(today).slice(0,7); $('mKpiContract').value=r['구분']||'신규'; $('mKpiCenter').value=r['센터']||'서울'; $('mKpiStoreKey').value=r['호점수']||''; $('mKpiPos').value=r['POS코드']||''; $('mKpiStoreName').value=r['매장명']||''; $('mWaffleOrder').value=r['와플키트_발주여부']||''; $('mWaffleSales').value=r['와플_매출여부']||''; $('mDeliveryApply').value=r['배달_신청여부']||''; $('mDeliverySales').value=r['배달_매출여부']||''; $('mEnvProgress').value=r['환경개선_진행여부']||''; $('mEnvMethod').value=r['환경개선_방식']||''; $('mEnvNoReason').value=r['환경개선_미진행사유']||''; $('mFoodApply').value=r['식품안심업소_신청여부']||''; $('mFoodPass').value=r['식품안심업소_통과여부']||''; $('mKpiExclude').value=r['제외사유']||''; $('mKpiOwner').value=r['등록자']||''; $('mKpiNote').value=r['비고']||''; toggleKpiSections(); updateKpiPreview(); $('kpiModal').style.display='flex';}
+function currentKpiForm(){const old=kpis.find(x=>x['KPI_ID']===editKpiId)||{}; return {...old,'KPI_ID':editKpiId||old['KPI_ID']||'','기준월':$('mKpiMonth').value,'호점수':$('mKpiStoreKey').value,'POS코드':$('mKpiPos').value,'매장명':$('mKpiStoreName').value,'센터':$('mKpiCenter').value,'구분':$('mKpiContract').value,'와플키트_발주여부':$('mWaffleOrder').value,'와플_매출여부':$('mWaffleSales').value,'배달_신청여부':$('mDeliveryApply').value,'배달_매출여부':$('mDeliverySales').value,'환경개선_진행여부':$('mEnvProgress').value,'환경개선_방식':$('mEnvMethod').value,'환경개선_미진행사유':$('mEnvNoReason').value,'식품안심업소_신청여부':$('mFoodApply').value,'식품안심업소_통과여부':$('mFoodPass').value,'제외사유':$('mKpiExclude').value,'비고':$('mKpiNote').value,'등록자':$('mKpiOwner').value,'등록일시':old['등록일시']||nowIso(),'수정자':$('mKpiOwner').value};}
+function toggleKpiSections(){const isNew=$('mKpiContract').value==='신규'; document.querySelectorAll('.newOnly').forEach(e=>e.classList.toggle('hide',!isNew)); document.querySelectorAll('.transferOnly').forEach(e=>e.classList.toggle('hide',isNew));}
+function updateKpiPreview(){const r=currentKpiForm(); $('mKpiScore').value=scoreKpi(r); $('mKpiCheck').value=checkKpi(r);} function startAutoRefresh(){clearInterval(refreshTimer); const sec=Math.max(30,+cfg.refreshSec||60); if(cloud) refreshTimer=setInterval(syncFromCloud,sec*1000);}
+// Events
+Array.from(document.querySelectorAll('.nav button')).forEach(b=>b.onclick=()=>{document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));$(b.dataset.view).classList.add('active')}); Array.from(document.querySelectorAll('[data-go]')).forEach(b=>b.onclick=()=>document.querySelector(`.nav button[data-view="${b.dataset.go}"]`).click());
+document.body.addEventListener('click',e=>{const c=e.target.closest('[data-close]'); if(c)$(c.dataset.close).style.display='none'; const sch=e.target.closest('[data-sch]'); if(sch)openSchedule(sch.dataset.sch); const kp=e.target.closest('[data-kpi]'); if(kp)openKpi(kp.dataset.kpi);});
+['schQ','schType','schCenter','schContract','schStatus'].forEach(id=>$(id).addEventListener('input',renderSchedule)); ['kpiQ','kpiCenter','kpiContract','kpiCheck','kpiMonth'].forEach(id=>$(id).addEventListener('input',renderKpi));
+$('addScheduleBtn').onclick=()=>openSchedule(null); $('addKpiBtn').onclick=()=>openKpi(null); $('prevMonth').onclick=()=>{calDate=new Date(calDate.getFullYear(),calDate.getMonth()-1,1);renderCalendar()}; $('nextMonth').onclick=()=>{calDate=new Date(calDate.getFullYear(),calDate.getMonth()+1,1);renderCalendar()}; $('thisMonth').onclick=()=>{calDate=new Date(today.getFullYear(),today.getMonth(),1);renderCalendar()}; $('runCheckBtn').onclick=()=>{renderGaps();toast('검증 완료')};
+$('saveSchBtn').onclick=async()=>{const old=schedules.find(x=>x['일정ID']===editSchId)||{}; const row={...old,'일정ID':editSchId||old['일정ID']||'','일정일':$('mSchDate').value,'일정구분':$('mSchType').value,'호점수':$('mSchStoreKey').value,'POS코드':$('mSchPos').value,'매장명':$('mSchStoreName').value,'센터':$('mSchCenter').value,'구분':$('mSchContract').value,'담당자':$('mSchOwner').value,'상태':$('mSchStatus').value,'비고':$('mSchNote').value,'등록자':old['등록자']||$('mSchOwner').value,'등록일시':old['등록일시']||nowIso(),'수정자':$('mSchOwner').value}; if(!row['일정일']||(!row['호점수']&&!row['POS코드'])||!row['매장명']){toast('일정일, 키, 매장명은 필수');return;} try{await saveSchedule(row); $('scheduleModal').style.display='none'; toast('일정 저장 완료')}catch(e){console.error(e);toast('저장 실패: '+e.message)}};
+$('saveKpiBtn').onclick=async()=>{const row=currentKpiForm(); if((!row['호점수']&&!row['POS코드'])||!row['매장명']){toast('키와 매장명은 필수');return;} try{await saveKpi(row); $('kpiModal').style.display='none'; toast('KPI 저장 완료')}catch(e){console.error(e);toast('저장 실패: '+e.message)}};
+$('deleteSchBtn').onclick=()=>{if(!cloud&&editSchId&&confirm('로컬 데이터에서 삭제할까요?')){schedules=schedules.filter(x=>x['일정ID']!==editSchId);$('scheduleModal').style.display='none';renderAll();}}; $('deleteKpiBtn').onclick=()=>{if(!cloud&&editKpiId&&confirm('로컬 데이터에서 삭제할까요?')){kpis=kpis.filter(x=>x['KPI_ID']!==editKpiId);$('kpiModal').style.display='none';renderAll();}};
+['mKpiContract','mWaffleOrder','mWaffleSales','mDeliveryApply','mDeliverySales','mEnvProgress','mEnvMethod','mEnvNoReason','mFoodApply','mFoodPass','mKpiExclude','mKpiStoreKey','mKpiPos','mKpiStoreName'].forEach(id=>$(id).addEventListener('input',()=>{toggleKpiSections();updateKpiPreview()}));
+$('cfgPath').value=cfg.workbookPath; $('cfgClientId').value=cfg.clientId; $('cfgTenantId').value=cfg.tenantId; $('cfgRefresh').value=cfg.refreshSec; $('saveCfgBtn').onclick=()=>{cfg={workbookPath:$('cfgPath').value.trim(),clientId:$('cfgClientId').value.trim(),tenantId:$('cfgTenantId').value.trim()||'common',refreshSec:+$('cfgRefresh').value||60}; localStorage.setItem('cc_v2_cfg',JSON.stringify(cfg)); msalApp=null; toast('연결 설정 저장 완료')}; $('loginBtn').onclick=async()=>{try{await token(); setCloud(true,'중앙 엑셀 로그인 완료'); toast('로그인 완료. 중앙 데이터 새로고침 실행 필요')}catch(e){console.error(e);toast('로그인 실패: '+e.message)}}; $('syncBtn').onclick=syncFromCloud; $('testCfgBtn').onclick=syncFromCloud;
+renderAll();
+</script>
+</body>
+</html>
