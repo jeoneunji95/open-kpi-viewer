@@ -5,6 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>개설지원 일정·KPI 공유 대시보드 v2</title>
   <script src="https://alcdn.msauth.net/browser/2.38.3/js/msal-browser.min.js"></script>
+  <script>
+    if (!window.msal) {
+      document.write('<script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@2.38.3/lib/msal-browser.min.js"><\/script>');
+    }
+  </script>
+  <script>
+    if (!window.msal) {
+      document.write('<script src="https://unpkg.com/@azure/msal-browser@2.38.3/lib/msal-browser.min.js"><\/script>');
+    }
+  </script>
   <style>
     :root{
       --bg:#f5f7fb; --card:#fff; --ink:#111827; --muted:#6b7280; --line:#dbe3ef;
